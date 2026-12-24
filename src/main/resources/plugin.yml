@@ -1,0 +1,23 @@
+name: NosmiTpaAfk
+version: 1.0
+main: ru.nosmiworld.nosmitpaafk.NosmiTpaAfk
+api-version: '1.21'
+softdepend: [Essentials, NosmiNosmikiAndTitles]
+commands:
+  tpa:
+    description: Отправить запрос на телепортацию
+  tpaccept:
+    description: Принять запрос на телепортацию
+    aliases: [tpyes]
+  tpdeny:
+    description: Отклонить запрос на телепортацию
+    aliases: [tpno]
+  tpacancel:
+    description: Отменить исходящий запрос
+  afkpool:
+    description: Настройка зоны АФК-бассейна
+permissions:
+  nosmitpa.use:
+    default: true
+  nosmiafk.admin:
+    default: op
