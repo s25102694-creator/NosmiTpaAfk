@@ -51,7 +51,6 @@ public class NosmiTpaAfk extends JavaPlugin implements CommandExecutor, Listener
     // Точки выделения АФК-бассейна для админов
     private final Map<UUID, Location> pos1Map = new HashMap<>();
     private final Map<UUID, Location> pos2Map = new HashMap<>();
-
     private Location poolMin;
     private Location poolMax;
 
@@ -63,7 +62,6 @@ public class NosmiTpaAfk extends JavaPlugin implements CommandExecutor, Listener
             saveConfig();
         }
         loadPoolRegion();
-
         for (String cmd : new String[]{"tpa", "tpaccept", "tpdeny", "tpacancel", "afkpool"}) {
             if (getCommand(cmd) != null) {
                 getCommand(cmd).setExecutor(this);
@@ -125,6 +123,7 @@ public class NosmiTpaAfk extends JavaPlugin implements CommandExecutor, Listener
         }
         return true;
     }
+
     private void handleTpa(Player sender, String[] args) {
         if (!sender.hasPermission("nosmitpa.use")) {
             sender.sendMessage(color("&#FF3333✖ &cУ вас нет прав на телепортацию!"));
@@ -134,7 +133,6 @@ public class NosmiTpaAfk extends JavaPlugin implements CommandExecutor, Listener
             sender.sendMessage(color("&#FF6A00&l[TPA] &fИспользование: &#FFD700/tpa <ник игрока>"));
             return;
         }
-
         Player target = Bukkit.getPlayerExact(args[0]);
         if (target == null || !target.isOnline()) {
             sender.sendMessage(color("&#FF3333✖ &cИгрок &#FFD700" + args[0] + " &cне найден в сети!"));
@@ -170,14 +168,12 @@ public class NosmiTpaAfk extends JavaPlugin implements CommandExecutor, Listener
         target.sendMessage(Component.empty());
         target.playSound(target.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.4f);
     }
-
     private void handleTpAccept(Player target) {
         TpaRequest req = incomingRequests.remove(target.getUniqueId());
         if (req == null || System.currentTimeMillis() > req.expiresAt) {
             target.sendMessage(color("&#FF3333✖ &cУ вас нет активных запросов на телепортацию!"));
             return;
         }
-
         Player sender = Bukkit.getPlayer(req.senderId);
         if (sender == null || !sender.isOnline()) {
             target.sendMessage(color("&#FF3333✖ &cИгрок уже вышел с сервера!"));
@@ -197,7 +193,6 @@ public class NosmiTpaAfk extends JavaPlugin implements CommandExecutor, Listener
             target.sendMessage(color("&#FF3333✖ &cУ вас нет активных запросов на телепортацию!"));
             return;
         }
-
         Player sender = Bukkit.getPlayer(req.senderId);
         if (sender != null && sender.isOnline()) {
             sender.sendMessage(color("&#FF3333✖ &fИгрок &#FFD700" + target.getName() + " &cотклонил ваш запрос на телепортацию."));
@@ -242,7 +237,6 @@ public class NosmiTpaAfk extends JavaPlugin implements CommandExecutor, Listener
             p.sendMessage(color("&e/afkpool save &7— сохранить зону бассейна"));
             return;
         }
-
         switch (args[0].toLowerCase()) {
             case "pos1" -> {
                 pos1Map.put(p.getUniqueId(), p.getLocation().getBlock().getLocation());
@@ -299,7 +293,6 @@ public class NosmiTpaAfk extends JavaPlugin implements CommandExecutor, Listener
             public void run() {
                 if (poolMin == null || poolMax == null) return;
                 String cmdTemplate = getConfig().getString("give-command", "nosmiki give %player% %amount%");
-
                 for (Player p : Bukkit.getOnlinePlayers()) {
                     if (p.getGameMode() != GameMode.SURVIVAL) continue;
                     if (!isInsidePool(p.getLocation())) continue;
@@ -308,8 +301,8 @@ public class NosmiTpaAfk extends JavaPlugin implements CommandExecutor, Listener
                     String cmd = cmdTemplate
                             .replace("%player%", p.getName())
                             .replace("%amount%", String.valueOf(amount));
-
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
+
                     p.sendActionBar(color("&#FFD700+ " + amount + " ✪ &7(Награда за АФК-бассейн)"));
                     p.playSound(p.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4f, 1.6f);
                     p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, p.getLocation().add(0, 1.2, 0), 6, 0.4, 0.4, 0.4, 0);
@@ -317,6 +310,10 @@ public class NosmiTpaAfk extends JavaPlugin implements CommandExecutor, Listener
             }
         }.runTaskTimer(this, 100L, 100L); // 100 тиков = 5 секунд
     }
+
+    private static final Pattern HEX_PATTERN = Pattern.compile("&#([A-Fa-f0-9]{6})");
+
+    public static String color(String text) {
         Matcher matcher = HEX_PATTERN.matcher(text);
         StringBuilder sb = new StringBuilder();
         while (matcher.find()) {
@@ -331,7 +328,3 @@ public class NosmiTpaAfk extends JavaPlugin implements CommandExecutor, Listener
         return ChatColor.translateAlternateColorCodes('&', sb.toString());
     }
 }
-
-    private static final Pattern HEX_PATTERN = Pattern.compile("&#([A-Fa-f0-9]{6})");
-
-    public static String color(String text) {
